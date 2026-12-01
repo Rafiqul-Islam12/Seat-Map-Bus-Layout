@@ -35,7 +35,7 @@ function relabel(map) {
 
 function findMap(id) {
   const map = db.seatMaps.find((m) => m.id === Number(id));
-  if (!map) fail(404, "Seat map টা খুঁজে পাওয়া যায়নি।");
+  if (!map) fail(404, "Seat map টা খুঁজে পাওয়া যায়নি। ...");
   return map;
 }
 

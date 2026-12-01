@@ -86,7 +86,7 @@ function SeatMapEditor({ seatMapId, onDone }) {
         },
       });
       setMap(saved);
-      setMessage({ ok: "Seat map save হয়েছে ✓" });
+      setMessage({ ok: "Seat map save হয়েছে ✓..." });
     } catch (err) {
       setMessage({ error: err.message });
     }

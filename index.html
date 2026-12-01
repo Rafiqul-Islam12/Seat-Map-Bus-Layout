@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+File 6: index.html  —  Member 6 (Frontend: Main App)
+  • Bus Layouts      — all templates side by side (FR-G3-06, FR-G3-08)
+  • Seat Maps        — list, preview, delete (FR-G3-05)
+  • Apply Template   — one template to many buses (FR-G3-03)
+  • Trip Override    — seat Out of Service for one trip only (FR-G3-07)
+=====================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Group 3 · Seat Map & Bus Layout</title>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Inter", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { background: linear-gradient(120deg, #064e3b, #047857); color: white; padding: 18px 28px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand .logo { width: 40px; height: 40px; border-radius: 10px; background: #fbbf24; display: grid; place-items: center; font-size: 22px; }
+    .brand h1 { margin: 0; font-size: 19px; }
+    .brand small { opacity: .8; font-size: 13px; }
+    nav { display: flex; gap: 4px; margin-top: 14px; flex-wrap: wrap; }
+    nav button { background: none; border: none; color: #a7f3d0; padding: 11px 14px; font-size: 14px; cursor: pointer; border-radius: 10px 10px 0 0; font-family: inherit; }
+    nav button.active { color: #064e3b; background: #f1f5f9; font-weight: 700; }
+    main { padding: 24px 28px 40px; max-width: 1280px; }
+    h2 { margin: 0 0 4px; font-size: 20px; }
+    h3 { margin: 0 0 10px; font-size: 16px; }
+    .muted { color: #64748b; font-size: 13px; margin: 0 0 14px; }
+    .card { background: white; border-radius: 14px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .center { display: flex; justify-content: center; align-items: flex-start; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 12px; }
+    label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
+    input, select { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; font-family: inherit; font-weight: 400; }
+    input:not([type=checkbox]), select { width: 100%; min-width: 0; }
+    label.check { margin-top: 10px; }
+    input:focus, select:focus { outline: 2px solid #10b981; border-color: transparent; }
+    button { padding: 9px 15px; border-radius: 9px; border: 1px solid #cbd5e1; background: white; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; color: #334155; }
+    button:hover { background: #f8fafc; }
+    button.primary { background: #059669; color: white; border-color: #059669; }
+    button.primary:hover { background: #047857; }
+    button.danger { color: #b91c1c; border-color: #fecaca; }
+    button.sm { padding: 6px 10px; font-size: 12px; }
+    .tools { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tool { display: inline-flex; align-items: center; gap: 6px; }
+    .tool.active { background: #0f172a; color: white; border-color: #0f172a; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .steps { display: flex; gap: 8px; margin: 6px 0 12px; flex-wrap: wrap; }
+    .steps span { background: #ecfdf5; color: #065f46; font-size: 12px; padding: 4px 10px; border-radius: 99px; font-weight: 600; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 11px 10px; border-bottom: 1px solid #f1f5f9; font-size: 14px; vertical-align: middle; }
+    tr.active td { background: #f0fdf4; }
+    .error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 10px; margin-top: 12px; font-size: 14px; }
+    .ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 10px 12px; border-radius: 10px; margin-top: 12px; font-size: 14px; }
+    .badge { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+    .pill { background: #f1f5f9; color: #334155; padding: 3px 9px; border-radius: 99px; font-size: 12px; display: inline-block; margin: 2px 4px 2px 0; }
+    .layouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start; }
+    .layout-card { text-align: center; }
+    .layout-card .meta { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 16px; }
+    .split { display: grid; grid-template-columns: minmax(360px, 560px) 1fr; gap: 18px; align-items: start; }
+    .editor { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .layouts, .split, .editor { grid-template-columns: 1fr; } }
+  </style>
+  <script>
+    async function api(path, { method = "GET", body } = {}) {
+      const res = await fetch(path, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Server এ একটা সমস্যা হয়েছে, আবার চেষ্টা করুন।");
+      return data;
+    }
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" src="SeatMapView.jsx"></script>
+  <script type="text/babel" src="SeatMapEditor.jsx"></script>
+
+  <script type="text/babel">
+    function BusLayouts() {
+      const [maps, setMaps] = React.useState([]);
+      const [buses, setBuses] = React.useState([]);
+
+      React.useEffect(() => {
+        api("/api/seat-maps").then((list) =>
+          Promise.all(list.map((m) => api(`/api/seat-maps/${m.id}`).then((full) => ({ ...full, buses: m.buses }))))
+        ).then(setMaps);
+        api("/api/buses").then(setBuses);
+      }, []);
+
+      const busName = (id) => buses.find((b) => b.id === id)?.name || id;
+
+      return (
+        <>
+          <h2>Bus Layouts</h2>
+          <p className="muted">Transport Office এর সব seat map template। সামনে বাম পাশে door, ডান পাশে driver। Blue Bus আর Staff Bus এ পেছনেও door আছে।</p>
+          <div className="layouts">
+            {maps.map((m) => (
+              <div key={m.id} className="card layout-card">
+                <h3>{m.name}</h3>
+                <div className="meta">
+                  {m.busColor === "RED" && <span className="pill" style={{ background: "#fee2e2", color: "#b91c1c" }}>● Red Bus</span>}
+                  {m.busColor === "BLUE" && <span className="pill" style={{ background: "#dbeafe", color: "#1d4ed8" }}>● Blue Bus</span>}
+                  <span className="pill">{m.totalSeats} seats</span>
+                  {m.isTemplate && <span className="badge">Template</span>}
+                  {m.buses.map((b) => <span key={b} className="pill">🚌 {busName(b)}</span>)}
+                </div>
+                <SeatMapView map={m} cellSize={38} bodyWidth={250} showLegend={false} />
+              </div>
+            ))}
+          </div>
+          <div className="card" style={{ marginTop: 18, display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13 }}>
+            <b>Seat types:</b>
+            <span><span className="dot" style={{ background: "#10b981" }} /> General</span>
+            <span><span className="dot" style={{ background: "#3b82f6" }} /> Staff</span>
+            <span><span className="dot" style={{ background: "#ec4899" }} /> Women</span>
+            <span><span className="dot" style={{ background: "#94a3b8" }} /> Out of Service</span>
+          </div>
+        </>
+      );
+    }
+
+    // ---------------- 2) Seat map list + preview + delete ----------------
+    function SeatMapList({ onEdit, onNew }) {
+      const [maps, setMaps] = React.useState([]);
+      const [preview, setPreview] = React.useState(null);
+      const [message, setMessage] = React.useState(null);
+
+      const load = () => api("/api/seat-maps").then(setMaps);
+      React.useEffect(() => { load(); }, []);
+
+      async function show(id) { setPreview(await api(`/api/seat-maps/${id}`)); setMessage(null); }
+
+      async function remove(m) {
+        if (!confirm(`"${m.name}" delete করতে চান?`)) return;
+        try {
+          await api(`/api/seat-maps/${m.id}`, { method: "DELETE" });
+          setMessage({ ok: `"${m.name}" delete হয়েছে।` }); setPreview(null); load();
+        } catch (err) { setMessage({ error: err.message }); }   // FR-G3-05
+      }
+
+      return (
+        <div className="split">
+          <div className="card">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <h3 style={{ margin: 0 }}>All Seat Maps</h3>
+              <button className="primary" onClick={onNew}>+ New Seat Map</button>
+            </div>
+            <table>
+              <thead><tr><th>Name</th><th>Seats</th><th></th></tr></thead>
+              <tbody>
+                {maps.map((m) => (
+                  <tr key={m.id} className={preview?.id === m.id ? "active" : ""}>
+                    <td><b>{m.name}</b>{m.isTemplate && <span className="badge">Template</span>}
+                      <div className="muted" style={{ margin: 0 }}>{m.rows} × {m.cols} grid · {m.buses.length ? `${m.buses.length}টা bus এ ব্যবহার হচ্ছে` : "কোনো bus এ নেই"}</div></td>
+                    <td>{m.totalSeats}</td>
+                    <td style={{ whiteSpace: "nowrap", textAlign: "right" }}>
+                      <button className="sm" onClick={() => show(m.id)}>View</button>{" "}
+                      <button className="sm" onClick={() => onEdit(m.id)}>Edit</button>{" "}
+                      <button className="sm danger" onClick={() => remove(m)}>Delete</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {message?.error && <div className="error">{message.error}</div>}
+            {message?.ok && <div className="ok">{message.ok}</div>}
+          </div>
+          <div className="card center" style={{ minHeight: 300 }}>
+            {preview
+              ? <div style={{ textAlign: "center" }}><h3>{preview.name}</h3><SeatMapView map={preview} /></div>
+              : <p className="muted" style={{ marginTop: 120 }}>কোনো seat map এর View চাপলে layout এখানে দেখা যাবে</p>}
+          </div>
+        </div>
+      );
+    }
+
+    function ApplyTemplate() {
+      const [maps, setMaps] = React.useState([]);
+      const [buses, setBuses] = React.useState([]);
+      const [templateId, setTemplateId] = React.useState("");
+      const [preview, setPreview] = React.useState(null);
+      const [selected, setSelected] = React.useState([]);
+      const [message, setMessage] = React.useState(null);
+
+      const load = () => {
+        api("/api/seat-maps").then((all) => setMaps(all.filter((m) => m.isTemplate)));
+        api("/api/buses").then(setBuses);
+      };
+      React.useEffect(load, []);
+      React.useEffect(() => { setPreview(null); if (templateId) api(`/api/seat-maps/${templateId}`).then(setPreview); }, [templateId]);
+
+      const toggle = (id) =>
+        setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+
+      async function apply() {
+        try {
+          await api(`/api/seat-maps/${templateId}/apply`, { method: "POST", body: { busIds: selected } });
+          setMessage({ ok: `${selected.length}টা bus এ template apply হয়েছে ✓` }); setSelected([]); load();
+        } catch (err) { setMessage({ error: err.message }); }
+      }
+
+      const nameOf = (id) => maps.find((m) => m.id === id)?.name || "—";
+
+      return (
+        <div className="split">
+          <div className="card">
+            <h3>Apply Template to Buses</h3>
+            <p className="muted">একই রকম bus গুলোতে একবারেই একটা layout বসিয়ে দিন।</p>
+            <label>Template
+              <select value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+                <option value="">— Template select করুন —</option>
+                {maps.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.totalSeats} seats</option>)}
+              </select>
+            </label>
+            <table>
+              <thead><tr><th></th><th>Bus</th><th>Current layout</th></tr></thead>
+              <tbody>
+                {buses.map((b) => (
+                  <tr key={b.id} className={selected.includes(b.id) ? "active" : ""}>
+                    <td style={{ width: 30 }}><input type="checkbox" checked={selected.includes(b.id)} onChange={() => toggle(b.id)} /></td>
+                    <td><b>{b.name}</b></td>
+                    <td>{b.seatMapId ? nameOf(b.seatMapId) : <span className="muted">এখনো নেই</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button className="primary" style={{ marginTop: 14 }} onClick={apply}>Apply Template</button>
+            {message?.error && <div className="error">{message.error}</div>}
+            {message?.ok && <div className="ok">{message.ok}</div>}
+          </div>
+          <div className="card center" style={{ minHeight: 300 }}>
+            {preview
+              ? <div style={{ textAlign: "center" }}><h3>{preview.name}</h3><SeatMapView map={preview} cellSize={40} /></div>
+              : <p className="muted" style={{ marginTop: 120 }}>Template select করলে preview দেখা যাবে</p>}
+          </div>
+        </div>
+      );
+    }
+
+    function TripOverride() {
+      const [trips, setTrips] = React.useState([]);
+      const [tripId, setTripId] = React.useState("");
+      const [map, setMap] = React.useState(null);
+      const [reason, setReason] = React.useState("Seat damaged");
+      const [message, setMessage] = React.useState(null);
+
+      React.useEffect(() => { api("/api/trips").then(setTrips); }, []);
+      React.useEffect(() => {
+        setMap(null); setMessage(null);
+        if (tripId) api(`/api/trips/${tripId}/seat-map`).then(setMap).catch((e) => setMessage({ error: e.message }));
+      }, [tripId]);
+
+      async function toggleSeat(cell) {
+        if (cell.type !== "SEAT") return;
+        try {
+          const updated = cell.overridden
+            ? await api(`/api/trips/${tripId}/overrides/${cell.id}`, { method: "DELETE" })
+            : await api(`/api/trips/${tripId}/overrides`, { method: "POST", body: { cellId: cell.id, reason } });
+          setMap(updated);
+          setMessage({ ok: cell.overridden
+            ? `${cell.label} আবার available করা হয়েছে।`
+            : `${cell.label} এই trip এর জন্য Out of Service করা হয়েছে। মূল template ঠিক আছে।` });
+        } catch (err) { setMessage({ error: err.message }); }
+      }
+
+      const blocked = map ? map.cells.filter((c) => c.overridden) : [];
+
+      return (
+        <div className="split">
+          <div className="card">
+            <h3>Trip Seat Override</h3>
+            <p className="muted">কোনো seat damaged থাকলে শুধু ওই trip এর জন্য Out of Service করুন। মূল template বদলাবে না।</p>
+            <label>Trip
+              <select value={tripId} onChange={(e) => setTripId(e.target.value)}>
+                <option value="">— Trip select করুন —</option>
+                {trips.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
+            </label>
+            <label>Reason<input value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+            <small className="muted">Seat এ click করলে Out of Service হবে, আবার click করলে available হবে।</small>
+            {message?.error && <div className="error">{message.error}</div>}
+            {message?.ok && <div className="ok">{message.ok}</div>}
+            {blocked.length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                <b style={{ fontSize: 13 }}>এই trip এ Out of Service:</b>
+                <table><tbody>
+                  {blocked.map((c) => <tr key={c.id}><td><b>{c.label}</b></td><td>{c.reason}</td></tr>)}
+                </tbody></table>
+              </div>
+            )}
+          </div>
+          <div className="card center" style={{ minHeight: 300 }}>
+            {map
+              ? <div style={{ textAlign: "center" }}><h3>{map.tripTitle}</h3><SeatMapView map={map} onCellClick={toggleSeat} /></div>
+              : <p className="muted" style={{ marginTop: 120 }}>একটা trip select করুন</p>}
+          </div>
+        </div>
+      );
+    }
+
+    // ---------------- Main App ----------------
+    function App() {
+      const [tab, setTab] = React.useState("layouts");
+      const [editId, setEditId] = React.useState(null);
+
+      const go = (t, id = null) => { setEditId(id); setTab(t); };
+      const tabs = [
+        ["layouts", "Bus Layouts"], ["list", "Seat Maps"], ["editor", "Create / Edit"],
+        ["apply", "Apply Template"], ["override", "Trip Override"],
+      ];
+
+      return (
+        <>
+          <header>
+            <div className="brand">
+              <div className="logo">🚌</div>
+              <div>
+                <h1>CoU Bus · Seat Map & Bus Layout</h1>
+                <small>Group 3 · Transport Admin Panel</small>
+              </div>
+            </div>
+            <nav>
+              {tabs.map(([key, label]) => (
+                <button key={key} className={tab === key ? "active" : ""} onClick={() => go(key)}>{label}</button>
+              ))}
+            </nav>
+          </header>
+          <main>
+            {tab === "layouts" && <BusLayouts />}
+            {tab === "list" && <SeatMapList onEdit={(id) => go("editor", id)} onNew={() => go("editor")} />}
+            {tab === "editor" && <SeatMapEditor key={editId || "new"} seatMapId={editId} onDone={() => go("list")} />}
+            {tab === "apply" && <ApplyTemplate />}
+            {tab === "override" && <TripOverride />}
+          </main>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
